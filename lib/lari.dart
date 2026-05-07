@@ -37,7 +37,7 @@ class _LariScreenState extends State<LariScreen> {
   // Variabel profileImageUrl dihapus
 
   // URL Dasar API (Sesuaikan IP)
-  final String baseUrl = "http://192.168.1.7:5000";
+  final String baseUrl = "http://10.111.10.82:5000";
 
   @override
   void initState() {

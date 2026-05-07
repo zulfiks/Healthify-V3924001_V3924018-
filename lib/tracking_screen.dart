@@ -109,7 +109,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
 
   Future<void> _kirimDataKeServer() async {
     // GANTI IP SESUAI SETUP KAMU
-    String apiUrl = "http://192.168.1.7:5000/api/lari";
+    String apiUrl = "http://10.111.10.82:5000/api/lari";
 
     try {
       final response = await http.post(

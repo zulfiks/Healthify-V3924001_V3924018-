@@ -24,7 +24,7 @@ class _MakanScreenState extends State<MakanScreen> {
   String userName = "Rizki Cahya Zulfikar"; 
 
   // IP ADDRESS (Sesuaikan dengan IP laptop kamu)
-  final String baseUrl = 'http://192.168.1.7:5000'; 
+  final String baseUrl = 'http://10.111.10.82:5000'; 
 
   Map<String, dynamic> dailySummary = {
     "total_kalori": 0,
@@ -100,9 +100,8 @@ class _MakanScreenState extends State<MakanScreen> {
     }
   }
 
-  // --- FUNGSI BARU: PROSES HASIL SCAN AI ---
+  // --- FUNGSI PROSES HASIL SCAN AI ---
   Future<void> _processScanResult(String foodName) async {
-    // Tampilkan Loading saat mencari data nutrisi
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -110,21 +109,17 @@ class _MakanScreenState extends State<MakanScreen> {
     );
 
     try {
-      // 1. Cari detail nutrisi ke API berdasarkan nama dari AI (misal: "Nasi Goreng")
       final url = Uri.parse('$baseUrl/api/makanan/search?q=$foodName');
       final response = await http.get(url);
 
       if (!mounted) return;
-      Navigator.pop(context); // Tutup Loading
+      Navigator.pop(context); 
 
       if (response.statusCode == 200) {
         List<dynamic> results = jsonDecode(response.body);
 
         if (results.isNotEmpty) {
-          // 2. Ambil data pertama yang paling cocok
           var foodItem = results[0]; 
-
-          // 3. Langsung Buka Form Input (Biar user tinggal pilih jam & save)
           _showInputForm(foodItem);
 
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -153,7 +148,6 @@ class _MakanScreenState extends State<MakanScreen> {
       ),
     );
   }
-  // ---------------------------------------------
 
   Future<void> _addFood(Map<String, dynamic> foodItem, String waktu) async {
     final url = Uri.parse('$baseUrl/api/riwayat/makan');
@@ -525,19 +519,17 @@ class _MakanScreenState extends State<MakanScreen> {
                     const Text("Tambah Makanan", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87)),
                     const SizedBox(height: 10),
 
-                    // --- TOMBOL SCAN CAMERA & AI (INTEGRASI BARU) ---
+                    // --- TOMBOL SCAN CAMERA ---
                     Container(
                       width: double.infinity,
                       margin: const EdgeInsets.only(bottom: 15),
                       child: ElevatedButton.icon(
                         onPressed: () async {
-                           // 1. TUNGGU HASIL DARI KAMERA
                            final resultName = await Navigator.push(
                              context,
                              MaterialPageRoute(builder: (context) => const ScanCameraScreen()),
                            );
 
-                           // 2. JIKA ADA HASIL DARI AI, PROSES!
                            if (resultName != null && resultName is String) {
                              _processScanResult(resultName);
                            }
@@ -633,6 +625,7 @@ class _MakanScreenState extends State<MakanScreen> {
     );
   }
 
+  // --- PERBAIKAN DI FUNGSI INI (MENGHINDARI OVERFLOW) ---
   Widget _buildMealCard(String title, IconData icon, Color color, List<dynamic> items) {
     double totalCal = 0;
     double totalProt = 0;
@@ -661,21 +654,35 @@ class _MakanScreenState extends State<MakanScreen> {
             padding: const EdgeInsets.all(20),
             child: Row(
               children: [
+                // 1. Icon (Kiri)
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(15)),
                   child: Icon(icon, color: color, size: 24),
                 ),
+                
                 const SizedBox(width: 15),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                    const SizedBox(height: 5),
-                    Text(status, style: TextStyle(fontSize: 12, color: items.isEmpty ? Colors.grey : primaryTeal, fontWeight: FontWeight.w600)),
-                  ],
+                
+                // 2. Teks (Tengah) - PAKAI EXPANDED SUPAYA TIDAK NABRAK
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      const SizedBox(height: 5),
+                      Text(
+                        status, 
+                        style: TextStyle(fontSize: 12, color: items.isEmpty ? Colors.grey : primaryTeal, fontWeight: FontWeight.w600),
+                        overflow: TextOverflow.ellipsis, // POTONG DENGAN ... JIKA KEPANJANGAN
+                        maxLines: 1, // HANYA 1 BARIS
+                      ),
+                    ],
+                  ),
                 ),
-                const Spacer(),
+
+                const SizedBox(width: 10),
+
+                // 3. Kalori (Kanan)
                 if (items.isNotEmpty)
                   Text("${totalCal.toInt()} kkal", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ],

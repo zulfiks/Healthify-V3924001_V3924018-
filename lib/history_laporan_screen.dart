@@ -30,7 +30,7 @@ class _HistoryLaporanScreenState extends State<HistoryLaporanScreen> {
   final Color cardGlass = Colors.white.withValues(alpha: 0.9);
 
   // URL Dasar API
-  final String baseUrl = "http://192.168.1.7:5000";
+  final String baseUrl = "http://10.111.10.82:5000";
 
   @override
   void initState() {

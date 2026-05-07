@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:url_launcher/url_launcher.dart'; 
+import 'config.dart'; // Pastikan file ini sudah kamu buat
 
 class ArtikelScreen extends StatefulWidget {
   final int userId;
@@ -24,9 +25,6 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
 
   // Data User untuk Header
   String userName = "User"; 
-  
-  // IP ADDRESS (Sesuaikan dengan IP Laptop/Server)
-  final String baseUrl = 'http://192.168.1.7:5000';
 
   @override
   void initState() {
@@ -38,7 +36,8 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
   // 1. Ambil Data User (Hanya Nama)
   Future<void> _loadUserData() async {
     try {
-      final url = Uri.parse('$baseUrl/api/users/${widget.userId}');
+      // Menggunakan AppConfig.apiUrl untuk mengambil data user[cite: 11, 13]
+      final url = Uri.parse('${AppConfig.apiUrl}/users/${widget.userId}');
       final response = await http.get(url);
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -55,7 +54,8 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
 
   // 2. Ambil Artikel dari API
   Future<void> _fetchArticles() async {
-    final url = Uri.parse('$baseUrl/api/konten');
+    // Menggunakan AppConfig.apiUrl untuk mengambil daftar konten[cite: 11, 13]
+    final url = Uri.parse('${AppConfig.apiUrl}/konten');
     try {
       final response = await http.get(url);
       if (response.statusCode == 200) {
@@ -109,13 +109,12 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF80CBC4), // Hijau Teal Segar
-                  bgMintLight,             // Putih Mint
+                  const Color(0xFF80CBC4), 
+                  bgMintLight,             
                 ],
               ),
             ),
           ),
-          // Lingkaran Dekorasi 1
           Positioned(
             top: -50, right: -50,
             child: Container(
@@ -126,7 +125,6 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
               ),
             ),
           ),
-          // Lingkaran Dekorasi 2
           Positioned(
             bottom: 100, left: -50,
             child: Container(
@@ -147,10 +145,8 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
                 children: [
                   const SizedBox(height: 10),
                   
-                  // --- HEADER CUSTOM (TANPA FOTO PROFILE) ---
                   Row(
                     children: [
-                      // Tombol Back
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.2),
@@ -166,7 +162,6 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
                       
                       const SizedBox(width: 15),
                       
-                      // Teks Sapaan & Subtitle
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,7 +177,7 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
                               ),
                             ),
                             const Text(
-                              "Artikel & Motivasi", // Subtitle
+                              "Artikel & Motivasi", 
                               style: TextStyle(
                                 fontSize: 14, 
                                 color: Colors.white70
@@ -191,14 +186,11 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
                           ],
                         ),
                       ),
-                      // FOTO PROFILE TELAH DIHAPUS DARI SINI
                     ],
                   ),
-                  // --- END HEADER ---
 
                   const SizedBox(height: 25),
 
-                  // Search Bar
                   TextField(
                     controller: searchController,
                     onChanged: _filterArticles,
@@ -215,12 +207,11 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Grid Artikel
                   Expanded(
                     child: isLoading 
                       ? const Center(child: CircularProgressIndicator(color: Colors.white)) 
                       : (filteredArticles.isEmpty 
-                          ? Center(child: Text("Tidak ada artikel ditemukan", style: TextStyle(color: Colors.white.withValues(alpha: 0.8))))
+                          ? const Center(child: Text("Tidak ada artikel ditemukan", style: TextStyle(color: Colors.white)))
                           : GridView.builder(
                               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2, 
@@ -233,20 +224,18 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
                                 final item = filteredArticles[index];
                                 return Container(
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.9), // Sedikit transparan
+                                    color: Colors.white.withValues(alpha: 0.9),
                                     borderRadius: BorderRadius.circular(20),
                                     boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 5))]
                                   ),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      // Gambar Artikel
                                       Expanded(
                                         child: Container(
                                           decoration: BoxDecoration(
                                             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                                             image: DecorationImage(
-                                              // Handle gambar null dengan placeholder
                                               image: NetworkImage(item['foto'] != null && item['foto'].isNotEmpty 
                                                   ? item['foto'] 
                                                   : "https://via.placeholder.com/150"), 
@@ -256,7 +245,6 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
                                         ),
                                       ),
                                       
-                                      // Teks Judul & Tombol
                                       Padding(
                                         padding: const EdgeInsets.all(12),
                                         child: Column(
@@ -275,7 +263,6 @@ class _ArtikelScreenState extends State<ArtikelScreen> {
                                             ),
                                             const SizedBox(height: 10),
                                             
-                                            // Tombol Baca
                                             SizedBox(
                                               width: double.infinity,
                                               height: 35,

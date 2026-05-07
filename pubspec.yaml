@@ -37,3 +37,4 @@ flutter:
   assets:
     - assets/models/model_makanan_indo.tflite
     - assets/models/labels.txt
+    - assets/models/logo.png

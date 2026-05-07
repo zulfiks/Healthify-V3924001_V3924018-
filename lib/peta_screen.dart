@@ -35,7 +35,7 @@ class _PetaScreenState extends State<PetaScreen> {
   }
 
   Future<void> _fetchUserPoints() async {
-    final url = Uri.parse('http://192.168.1.7:5000/api/users/${widget.userId}');
+    final url = Uri.parse('http://10.111.10.82:5000/api/users/${widget.userId}');
     try {
       final response = await http.get(url);
       if (response.statusCode == 200) {

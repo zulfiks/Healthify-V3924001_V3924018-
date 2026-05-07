@@ -24,7 +24,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     setState(() => isLoading = true);
 
     // GANTI IP SESUAI LAPTOP KAMU
-    final url = Uri.parse('http://192.168.1.7:5000/api/reset-password/verify');
+    final url = Uri.parse('http://10.111.10.82:5000/api/reset-password/verify');
 
     try {
       final response = await http.post(
@@ -63,7 +63,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     }
 
     // GANTI IP SESUAI LAPTOP KAMU
-    final url = Uri.parse('http://192.168.1.7:5000/api/reset-password/update');
+    final url = Uri.parse('http://10.111.10.82:5000/api/reset-password/update');
 
     try {
       final response = await http.put(

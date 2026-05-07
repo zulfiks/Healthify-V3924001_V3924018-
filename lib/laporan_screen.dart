@@ -4,16 +4,17 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
 import 'history_laporan_screen.dart';
-// import 'profile.dart'; // Navigasi ke profile dihapus
 
 class LaporanScreen extends StatefulWidget {
   final int userId; 
   final String userName; 
+  final String userEmail; // 1. EMAIL WAJIB DITERIMA DARI DASHBOARD
 
   const LaporanScreen({
     super.key, 
     required this.userId, 
-    required this.userName
+    required this.userName,
+    required this.userEmail, 
   });
 
   @override
@@ -28,7 +29,6 @@ class _LaporanScreenState extends State<LaporanScreen> {
   String selectedKendala = "Profile"; 
   bool isLoading = false;
   File? _selectedImage;
-  // Variabel profileImageUrl dihapus
 
   // --- WARNA TEMA BARU ---
   final Color primaryTeal = const Color(0xFF4DB6AC);
@@ -39,16 +39,14 @@ class _LaporanScreenState extends State<LaporanScreen> {
   final Color btnBlack = Colors.black87;
 
   // URL Dasar API (Sesuaikan jika IP berubah)
-  final String baseUrl = "http://192.168.1.7:5000";
+  final String baseUrl = "http://10.111.10.82:5000";
 
   @override
   void initState() {
     super.initState();
     namaController.text = widget.userName; 
-    // _fetchProfileImage() dihapus
+    emailController.text = widget.userEmail; // 2. OTOMATIS ISI EMAIL
   }
-
-  // Fungsi _fetchProfileImage dihapus
 
   Future<void> _pickImage() async {
     final picker = ImagePicker();
@@ -88,7 +86,6 @@ class _LaporanScreenState extends State<LaporanScreen> {
             const SnackBar(backgroundColor: Colors.green, content: Text("Laporan Terkirim!"))
           );
           
-          // Reset form agar terlihat bersih kembali setelah kirim
           setState(() {
             deskripsiController.clear();
             _selectedImage = null;
@@ -106,18 +103,13 @@ class _LaporanScreenState extends State<LaporanScreen> {
 
   // Fungsi Pindah ke History
   void _goToHistory() {
-     if (emailController.text.isNotEmpty) {
-      Navigator.push(context, MaterialPageRoute(
-        builder: (context) => HistoryLaporanScreen(
-          emailUser: emailController.text,
-          userId: widget.userId, 
-        )
-      ));
-     } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Isi email untuk melihat riwayatmu"))
-        );
-     }
+     // 3. LANGSUNG PAKAI EMAIL ASLI TANPA VALIDASI INPUT LAGI
+     Navigator.push(context, MaterialPageRoute(
+       builder: (context) => HistoryLaporanScreen(
+         emailUser: widget.userEmail, // Pakai email yang aman
+         userId: widget.userId, 
+       )
+     ));
   }
 
   @override
@@ -226,11 +218,8 @@ class _LaporanScreenState extends State<LaporanScreen> {
                           onPressed: _goToHistory,
                         ),
                       ),
-
-                      // --- FOTO PROFILE DIHAPUS DARI SINI ---
                     ],
                   ),
-                  // --- END HEADER ---
                   
                   const SizedBox(height: 30),
 
@@ -267,10 +256,10 @@ class _LaporanScreenState extends State<LaporanScreen> {
                         const SizedBox(height: 20),
 
                         _buildLabel("Nama"),
-                        _buildInput(namaController, Icons.person_outline),
+                        _buildInput(namaController, Icons.person_outline, isReadOnly: true), // Nama dikunci
 
                         _buildLabel("Email"),
-                        _buildInput(emailController, Icons.email_outlined),
+                        _buildInput(emailController, Icons.email_outlined, isReadOnly: true), // 4. EMAIL DIKUNCI (READ-ONLY)
 
                         _buildLabel("Jenis Kendala"),
                         Container(
@@ -370,12 +359,19 @@ class _LaporanScreenState extends State<LaporanScreen> {
     child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black54))
   );
   
-  Widget _buildInput(TextEditingController controller, IconData icon) => TextField(
+  // 5. UPDATE WIDGET INPUT UNTUK MENDUKUNG READ-ONLY
+  Widget _buildInput(TextEditingController controller, IconData icon, {bool isReadOnly = false}) => TextField(
     controller: controller,
-    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+    readOnly: isReadOnly, // KUNCI JIKA TRUE
+    style: TextStyle(
+      fontWeight: FontWeight.bold, 
+      fontSize: 14,
+      color: isReadOnly ? Colors.grey[600] : Colors.black, // Warna teks abu jika dikunci
+    ),
     decoration: InputDecoration(
-      prefixIcon: Icon(icon, color: Colors.teal),
-      filled: true, fillColor: inputGrey,
+      prefixIcon: Icon(icon, color: isReadOnly ? Colors.grey : Colors.teal),
+      filled: true, 
+      fillColor: isReadOnly ? Colors.grey[200] : inputGrey, // Warna background abu jika dikunci
       contentPadding: const EdgeInsets.symmetric(vertical: 15),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
     ),

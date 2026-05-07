@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'dashboard.dart';
 import 'register.dart';
 import 'reset_password.dart';
+import 'config.dart'; // IMPORT PUSAT IP
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -16,7 +17,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController passwordController = TextEditingController();
   bool isLoading = false;
 
-  // --- LOGIKA LOGIN (TETAP SAMA) ---
   Future<void> _login() async {
     if (emailController.text.isEmpty || passwordController.text.isEmpty) {
       if (!mounted) return;
@@ -24,8 +24,9 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     setState(() => isLoading = true);
-    // GANTI IP SESUAI LAPTOP KAMU
-    final url = Uri.parse('http://192.168.1.7:5000/api/login/user');
+    
+    // UBAH URL MENGGUNAKAN AppConfig[cite: 35]
+    final url = Uri.parse('${AppConfig.apiUrl}/login/user');
 
     try {
       final response = await http.post(
@@ -51,18 +52,14 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // --- UI BARU ---
   @override
   Widget build(BuildContext context) {
-    // Warna Ijo Mint Solid
     final Color mainColor = const Color(0xFF8CD1CC);
 
     return Scaffold(
-      backgroundColor: mainColor, // Background full color
+      backgroundColor: mainColor,
       body: Stack(
         children: [
-          // --- BANYAK LINGKARAN (BUBBLES) ---
-          // Posisi: Top, Left, Size, Opacity
           _buildBubble(top: -50, left: -50, size: 200, opacity: 0.1),
           _buildBubble(top: 50, left: 250, size: 100, opacity: 0.08),
           _buildBubble(top: 200, left: -30, size: 150, opacity: 0.12),
@@ -71,28 +68,30 @@ class _LoginScreenState extends State<LoginScreen> {
           _buildBubble(top: 150, right: 30, size: 50, opacity: 0.15),
           _buildBubble(bottom: 250, left: 50, size: 80, opacity: 0.1),
 
-          // --- KONTEN UTAMA ---
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 30),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Logo
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2),
                     ),
-                    child: const Icon(Icons.directions_run, size: 50, color: Colors.white),
+                    child: Image.asset(
+                      'assets/models/logo.png',
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                   const SizedBox(height: 15),
                   const Text("Healthify", style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1.5, shadows: [Shadow(offset: Offset(0, 2), blurRadius: 5, color: Colors.black26)])),
                   const SizedBox(height: 40),
 
-                  // Card Login
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(30),
@@ -174,7 +173,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // Helper Widget untuk membuat lingkaran
   Widget _buildBubble({double? top, double? left, double? right, double? bottom, required double size, required double opacity}) {
     return Positioned(
       top: top, left: left, right: right, bottom: bottom,

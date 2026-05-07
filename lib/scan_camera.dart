@@ -247,8 +247,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
         imageHeight: decodedImage.height,
         imageWidth: decodedImage.width,
         iouThreshold: 0.4,
-        confThreshold: 0.4, 
-        classThreshold: 0.4);
+        confThreshold: 0.25, // <-- Turunkan dikit biar lebih sensitif
+        classThreshold: 0.25); // <-- Turunkan dikit
 
     setState(() {
       imageFile = file;

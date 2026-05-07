@@ -1,23 +1,29 @@
-0
+Apel
 Ayam Goreng
-Batagor
-Bubur Ayam
-Cakwe
-Dadar Gulung
-Food
-Gado Gado
+Bakso
+Biskuit Choco Chips
+Burger
+Capcay
+Donat
 Ikan Goreng
-Klepon
-Lontong Sayur
-Martabak Manis
+Kentang Goreng
+Kiwi
 Mie Goreng
+Nanas
 Nasi Goreng
-Nasi Padang
-Pecel Lele
-Rawon
-Rendang
-Risol
-Rujak Buah
-Sate ayam
-Sayur Asam
-Soto Ayam
+Nasi Putih
+Nugget
+Pempek
+Pisang
+Pizza
+Rendang Sapi
+Sate
+Spaghetti
+Steak
+Stroberi
+Tahu Goreng
+Telur Goreng
+Telur Rebus
+Tempe Goreng
+Terong Balado
+Tumis Kangkung

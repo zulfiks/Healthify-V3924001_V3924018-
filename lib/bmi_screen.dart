@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:math';
+import 'config.dart'; // IMPORT PUSAT IP[cite: 22]
 
 class BmiScreen extends StatefulWidget {
   final int userId;
@@ -41,7 +42,8 @@ class _BmiScreenState extends State<BmiScreen> {
 
   Future<void> _loadCurrentData() async {
     try {
-      final url = Uri.parse('http://192.168.1.7:5000/api/users/${widget.userId}?t=${DateTime.now().millisecondsSinceEpoch}');
+      // Menggunakan AppConfig.apiUrl[cite: 22]
+      final url = Uri.parse('${AppConfig.apiUrl}/users/${widget.userId}?t=${DateTime.now().millisecondsSinceEpoch}');
       final response = await http.get(url);
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -118,7 +120,6 @@ class _BmiScreenState extends State<BmiScreen> {
 
       bool success = await _saveBmiData(result);
 
-      // --- PERBAIKAN 1: MENGGUNAKAN BLOK KURUNG KURAWAL ---
       if (mounted) {
         Navigator.pop(context);
       }
@@ -149,7 +150,8 @@ class _BmiScreenState extends State<BmiScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('bmi_score', currentBmi);
 
-    final url = Uri.parse('http://192.168.1.7:5000/api/users/${widget.userId}');
+    // Menggunakan AppConfig.apiUrl[cite: 22]
+    final url = Uri.parse('${AppConfig.apiUrl}/users/${widget.userId}');
     
     try {
       final response = await http.put(
@@ -381,7 +383,6 @@ class _BmiScreenState extends State<BmiScreen> {
   }
 }
 
-// --- PERBAIKAN 2: MENGGUNAKAN BLOK KURUNG KURAWAL PADA SETIAP IF ---
 class GaugePainter extends CustomPainter {
   final double bmi;
   GaugePainter({required this.bmi});

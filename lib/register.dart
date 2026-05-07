@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'login.dart'; 
+import 'config.dart'; // IMPORT PUSAT IP
+import 'assessment_screen.dart'; // IMPORT HALAMAN BARU
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -17,7 +19,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool isLoading = false;
 
   Future<void> _register() async {
-    // (Logika Register Tetap Sama)
     if (namaController.text.isEmpty || emailController.text.isEmpty || passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Isi semua data!")));
       return;
@@ -32,7 +33,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     setState(() => isLoading = true);
-    final url = Uri.parse('http://192.168.1.7:5000/api/register'); // GANTI IP
+    
+    // MENGGUNAKAN AppConfig
+    final url = Uri.parse('${AppConfig.apiUrl}/register'); 
 
     try {
       final response = await http.post(
@@ -46,9 +49,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       if (response.statusCode == 201) {
+        final data = jsonDecode(response.body);
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.green, content: Text("Berhasil Daftar! Silahkan Login")));
-          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const LoginScreen()));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.green, content: Text("Berhasil Daftar! Lanjutkan ke Analisis Risiko")));
+          
+          // PINDAH KE ASSESSMENT SCREEN SETELAH DAFTAR
+          Navigator.pushReplacement(context, MaterialPageRoute(
+            builder: (context) => AssessmentScreen(
+              userId: data['user']['id'], 
+              userName: data['user']['nama']
+            )
+          ));
         }
       } else {
         final msg = jsonDecode(response.body)['message'] ?? "Gagal Daftar";
@@ -69,14 +80,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
       backgroundColor: mainColor,
       body: Stack(
         children: [
-           // --- BANYAK LINGKARAN (BUBBLES) ---
           _buildBubble(top: -50, left: -50, size: 200, opacity: 0.1),
           _buildBubble(top: 100, right: -40, size: 120, opacity: 0.1),
           _buildBubble(bottom: 50, left: 30, size: 150, opacity: 0.08),
           _buildBubble(top: 300, left: -20, size: 80, opacity: 0.12),
           _buildBubble(bottom: -50, right: 50, size: 180, opacity: 0.09),
           
-          // Konten Tengah
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 30),
@@ -142,7 +151,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  // Helper Bubble
   Widget _buildBubble({double? top, double? left, double? right, double? bottom, required double size, required double opacity}) {
     return Positioned(
       top: top, left: left, right: right, bottom: bottom,

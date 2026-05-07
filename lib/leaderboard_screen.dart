@@ -20,7 +20,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   String userName = "User"; // Default nama
 
   // IP ADDRESS (Pastikan sama dengan di profile.dart)
-  final String baseUrl = 'http://192.168.1.7:5000';
+  final String baseUrl = 'http://10.111.10.82:5000';
 
   @override
   void initState() {
